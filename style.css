@@ -484,3 +484,23 @@ body {
     object-fit: cover;
     border-radius: 50%;
 }
+
+#searchInput {
+    width: 100%;
+    padding: 15px;
+    background: #182538;
+    color: white;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-top: 20px;
+    outline: none;
+}
+
+#searchInput:focus {
+    border-color: #4ade80;
+}
+
+#searchInput::placeholder {
+    color: #94a3b8;
+}

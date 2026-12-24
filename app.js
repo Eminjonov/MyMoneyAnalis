@@ -83,6 +83,7 @@ function render() {
 
     analytics()
     renderLimit()
+    searchInput.dispatchEvent(new Event("input"))
 }
 
 let modal = document.querySelector("#modal")
@@ -568,5 +569,31 @@ if (tg) {
         }
     }
 }
+
+let searchInput = document.querySelector("#searchInput")
+
+searchInput.addEventListener("input", function () {
+
+    let search = searchInput.value.toLowerCase().trim()
+
+    let items = history.querySelectorAll("li")
+
+    items.forEach(function (item, index) {
+
+        let transaction = transactions[index]
+
+        let text = (
+            transaction.name + " " +
+            transaction.category + " " +
+            transaction.amount
+        ).toLowerCase()
+
+        if (text.includes(search)) {
+            item.style.display = "flex"
+        } else {
+            item.style.display = "none"
+        }
+    })
+})
 
 render()
