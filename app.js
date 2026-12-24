@@ -314,7 +314,9 @@ function analytics() {
             plugins: {
                 legend: {
                     labels: {
-                        color: "white"
+                        color: document.body.classList.contains("light")
+                            ? "#0f172a"
+                            : "white"
                     }
                 }
             }
@@ -637,5 +639,39 @@ exportExcel.addEventListener("click", function () {
 
     XLSX.writeFile(workbook, "MyMoneyAnalis.xlsx")
 })
+
+let themeBtn = document.querySelector("#themeBtn")
+
+let theme = localStorage.getItem("theme") || "dark"
+
+function renderTheme() {
+
+    if (theme === "light") {
+        document.body.classList.add("light")
+
+        themeBtn.textContent = "🌙 Tungi rejim"
+
+    } else {
+        document.body.classList.remove("light")
+
+        themeBtn.textContent = "☀️ Kunduzgi rejim"
+    }
+
+    localStorage.setItem("theme", theme)
+}
+
+themeBtn.addEventListener("click", function () {
+
+    if (theme === "dark") {
+        theme = "light"
+    } else {
+        theme = "dark"
+    }
+
+    renderTheme()
+    analytics()
+})
+
+renderTheme()
 
 render()

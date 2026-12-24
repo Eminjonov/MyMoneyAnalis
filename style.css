@@ -519,3 +519,85 @@ body {
 #exportExcel:active {
     transform: scale(0.97);
 }
+
+.settings-card {
+    background: #182538;
+    padding: 20px;
+    border-radius: 20px;
+    margin-top: 20px;
+}
+
+#themeBtn {
+    width: 100%;
+    background: #374151;
+    margin-top: 15px;
+}
+
+/* Kunduzgi rejim */
+
+body.light {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+body.light .income,
+body.light .expense,
+body.light .analytics,
+body.light .goal-card,
+body.light .limit-card,
+body.light .settings-card,
+body.light .modal-content,
+body.light #history li {
+    background: white;
+    border-color: #e2e8f0;
+}
+
+body.light .balance {
+    color: white;
+}
+
+body.light .navigation {
+    background: white;
+    border-color: #e2e8f0;
+}
+
+body.light .nav-btn {
+    color: #64748b;
+}
+
+body.light .nav-btn.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+body.light input,
+body.light select,
+body.light .saving,
+body.light .period-info,
+body.light .avatar {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+body.light .income h3,
+body.light #periodIncome,
+body.light #savingPercent {
+    color: #15803d;
+}
+
+body.light .expense h3,
+body.light #periodExpense {
+    color: #dc2626;
+}
+
+body.light .header p,
+body.light #profilePage p,
+body.light #goalsPage p,
+body.light .transaction-info small {
+    color: #64748b;
+}
+
+body.light .category-item {
+    border-color: #cbd5e1;
+}
