@@ -12,6 +12,7 @@ const transactionRoutes = require("./routes/transactions")
 const goalRoutes = require("./routes/goals")
 const limitRoutes = require("./routes/limits")
 const profileRoutes = require("./routes/profile")
+const migrationRoutes = require("./routes/migration")
 
 const app = express()
 
@@ -21,6 +22,7 @@ app.use("/api/transactions", transactionRoutes)
 app.use("/api/goals", goalRoutes)
 app.use("/api/limits", limitRoutes)
 app.use("/api/profile", profileRoutes)
+app.use("/api/migrate", migrationRoutes)
 
 app.get("/", function (req, res) {
     res.send("MyMoneyAnalis API ishlayapti!")

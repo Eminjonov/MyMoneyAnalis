@@ -140,6 +140,11 @@ function refreshControls() {
 }
 
 function legacyDataExists() {
+
+    if (readLocal("legacyMigrationDone", false)) {
+        return false
+    }
+
     return (readLocal("transactions", []) || []).length > 0 ||
         (readLocal("goals", []) || []).length > 0 ||
         Number(readLocal("monthlyLimit", 0)) > 0
@@ -1300,3 +1305,61 @@ if (cloudMode) {
 
     render()
 }
+
+const migrateBtn = document.createElement("button")
+
+migrateBtn.textContent = "☁️ Eski ma'lumotlarni ko'chirish"
+
+migrateBtn.style.cssText =
+    "width:100%;background:#16a34a;margin-top:15px;"
+
+document.querySelector("#profilePage").appendChild(migrateBtn)
+
+migrateBtn.style.display =
+    cloudMode && legacyDataExists() ? "block" : "none"
+
+migrateBtn.addEventListener("click", async function () {
+
+    if (!cloudReady || cloudBusy) {
+        alert("Serverga ulanishni kuting!")
+        return
+    }
+
+    let oldTransactions = readLocal("transactions", [])
+    let oldGoals = readLocal("goals", [])
+    let oldLimit = Number(readLocal("monthlyLimit", 0))
+
+    let username = document.querySelector("#userName").textContent
+
+    if (!confirm(
+        "Bu qurilmadagi eski ma'lumotlar sizniki ekanini tasdiqlang. " +
+        username + " hisobiga " +
+        oldTransactions.length + " ta operatsiya va " +
+        oldGoals.length + " ta maqsad ko'chirilsinmi?"
+    )) return
+
+    migrateBtn.disabled = true
+
+    const ok = await cloudMutation(async function () {
+
+        await apiFetch("/migrate", "POST", {
+            transactions: oldTransactions,
+            goals: oldGoals,
+            monthlyLimit: oldLimit
+        })
+
+        try {
+            localStorage.setItem("legacyMigrationDone", "true")
+        } catch {
+            // Eski ma'lumotlar o'chirilmaydi
+        }
+
+        migrateBtn.style.display = "none"
+    })
+
+    migrateBtn.disabled = false
+
+    if (ok) {
+        await loadCloudData()
+    }
+})
