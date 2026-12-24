@@ -10,142 +10,162 @@
 
 <body>
 
-   <header class="header">
-    <div>
-        <p>Xush kelibsiz 👋</p>
-        <h2 id="userName">MyMoneyAnalis</h2>
-    </div>
-
-    <div class="avatar" id="avatar">👤</div>
-</header>
-
-<section class="page active" id="homePage">
-
-    <div class="balance">
-        <p>Umumiy balans</p>
-        <h2 id="balance">0 so'm</h2>
-    </div>
-
-    <div class="statistics">
-        <div class="income">
-            <p>Kirim</p>
-            <h3 id="income">0 so'm</h3>
+    <header class="header">
+        <div>
+            <p>Xush kelibsiz 👋</p>
+            <h2 id="userName">MyMoneyAnalis</h2>
         </div>
 
-        <div class="expense">
-            <p>Chiqim</p>
-            <h3 id="expense">0 so'm</h3>
+        <div class="avatar" id="avatar">👤</div>
+    </header>
+
+    <section class="page active" id="homePage">
+
+        <div class="balance">
+            <p>Umumiy balans</p>
+            <h2 id="balance">0 so'm</h2>
+        </div>
+
+        <div class="statistics">
+            <div class="income">
+                <p>Kirim</p>
+                <h3 id="income">0 so'm</h3>
+            </div>
+
+            <div class="expense">
+                <p>Chiqim</p>
+                <h3 id="expense">0 so'm</h3>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button id="addIncome">+ Kirim</button>
+            <button id="addExpense">− Chiqim</button>
+        </div>
+
+        <div class="limit-card">
+            <h3>Oylik xarajat limiti</h3>
+
+            <p id="limitInfo">Limit belgilanmagan</p>
+
+            <div class="limit-progress">
+                <div id="limitBar"></div>
+            </div>
+
+            <h4 id="limitPercent">0%</h4>
+
+            <p id="limitRemaining"></p>
+
+            <p id="limitWarning"></p>
+
+            <input type="number" id="limitInput" placeholder="Oylik limitni kiriting">
+
+            <button id="saveLimit">Limitni saqlash</button>
+        </div>
+
+    </section>
+
+    <section class="page" id="analyticsPage">
+
+        <div class="analytics">
+            <h2>Moliyaviy analiz</h2>
+
+            <div class="filters">
+                <button class="filter active" data-period="all">Barchasi</button>
+                <button class="filter" data-period="day">Bugun</button>
+                <button class="filter" data-period="week">Hafta</button>
+                <button class="filter" data-period="month">Oy</button>
+            </div>
+
+            <div class="period-info">
+                <p>Kirim: <span id="periodIncome">0</span></p>
+                <p>Chiqim: <span id="periodExpense">0</span></p>
+            </div>
+
+            <div class="saving">
+                <p>Tejalgan pul foizi</p>
+                <h2 id="savingPercent">0%</h2>
+            </div>
+
+            <h3>Xarajatlar diagrammasi</h3>
+
+            <canvas id="expenseChart"></canvas>
+
+            <div id="categoryList"></div>
+        </div>
+
+    </section>
+
+    <section class="page" id="historyPage">
+        <h2>Operatsiyalar tarixi</h2>
+        <ul id="history"></ul>
+    </section>
+
+    <section class="page" id="goalsPage">
+        <h2>Mening maqsadlarim</h2>
+
+        <button id="addGoal">+ Yangi maqsad</button>
+
+        <div id="goalsList"></div>
+    </section>
+
+    <section class="page" id="profilePage">
+        <h2>Shaxsiy profil</h2>
+        <p>MyMoneyAnalis</p>
+    </section>
+
+    <nav class="navigation">
+
+        <button class="nav-btn active" data-page="homePage">
+            <span>🏠</span>
+            Asosiy
+        </button>
+
+        <button class="nav-btn" data-page="analyticsPage">
+            <span>📊</span>
+            Analiz
+        </button>
+
+        <button class="nav-btn" data-page="historyPage">
+            <span>📜</span>
+            Tarix
+        </button>
+
+        <button class="nav-btn" data-page="goalsPage">
+            <span>🎯</span>
+            Maqsad
+        </button>
+
+        <button class="nav-btn" data-page="profilePage">
+            <span>👤</span>
+            Profil
+        </button>
+
+    </nav>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+
+            <h2 id="modalTitle">Kirim qo'shish</h2>
+
+            <label>Pul miqdori</label>
+            <input type="number" id="amount" placeholder="0 so'm">
+
+            <label>Kategoriya</label>
+            <select id="category"></select>
+
+            <label>Izoh</label>
+            <input type="text" id="description" placeholder="Izoh yozing">
+
+            <button id="saveBtn">Saqlash</button>
+            <button id="closeBtn">Bekor qilish</button>
+
         </div>
     </div>
 
-    <div class="buttons">
-        <button id="addIncome">+ Kirim</button>
-        <button id="addExpense">− Chiqim</button>
-    </div>
-
-</section>
-
-<section class="page" id="analyticsPage">
-
-    <div class="analytics">
-        <h2>Moliyaviy analiz</h2>
-
-        <div class="filters">
-            <button class="filter active" data-period="all">Barchasi</button>
-            <button class="filter" data-period="day">Bugun</button>
-            <button class="filter" data-period="week">Hafta</button>
-            <button class="filter" data-period="month">Oy</button>
-        </div>
-
-        <div class="period-info">
-            <p>Kirim: <span id="periodIncome">0</span></p>
-            <p>Chiqim: <span id="periodExpense">0</span></p>
-        </div>
-
-        <div class="saving">
-            <p>Tejalgan pul foizi</p>
-            <h2 id="savingPercent">0%</h2>
-        </div>
-
-        <h3>Xarajatlar diagrammasi</h3>
-
-        <canvas id="expenseChart"></canvas>
-
-        <div id="categoryList"></div>
-    </div>
-
-</section>
-
-<section class="page" id="historyPage">
-    <h2>Operatsiyalar tarixi</h2>
-    <ul id="history"></ul>
-</section>
-
-<section class="page" id="goalsPage">
-    <h2>Mening maqsadlarim</h2>
-
-    <button id="addGoal">+ Yangi maqsad</button>
-
-    <div id="goalsList"></div>
-</section>
-
-<section class="page" id="profilePage">
-    <h2>Shaxsiy profil</h2>
-    <p>MyMoneyAnalis</p>
-</section>
-
-<nav class="navigation">
-
-    <button class="nav-btn active" data-page="homePage">
-        <span>🏠</span>
-        Asosiy
-    </button>
-
-    <button class="nav-btn" data-page="analyticsPage">
-        <span>📊</span>
-        Analiz
-    </button>
-
-    <button class="nav-btn" data-page="historyPage">
-        <span>📜</span>
-        Tarix
-    </button>
-
-    <button class="nav-btn" data-page="goalsPage">
-        <span>🎯</span>
-        Maqsad
-    </button>
-
-    <button class="nav-btn" data-page="profilePage">
-        <span>👤</span>
-        Profil
-    </button>
-
-</nav>
-
-<div class="modal" id="modal">
-    <div class="modal-content">
-
-        <h2 id="modalTitle">Kirim qo'shish</h2>
-
-        <label>Pul miqdori</label>
-        <input type="number" id="amount" placeholder="0 so'm">
-
-        <label>Kategoriya</label>
-        <select id="category"></select>
-
-        <label>Izoh</label>
-        <input type="text" id="description" placeholder="Izoh yozing">
-
-        <button id="saveBtn">Saqlash</button>
-        <button id="closeBtn">Bekor qilish</button>
-
-    </div>
-</div>
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="./app.js?v=2"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./app.js?v=2"></script>
 </body>
 
 </html>

@@ -82,6 +82,7 @@ function render() {
     localStorage.setItem("transactions", JSON.stringify(transactions))
 
     analytics()
+    renderLimit()
 }
 
 let modal = document.querySelector("#modal")
@@ -460,3 +461,91 @@ addGoal.addEventListener("click", function () {
 })
 
 renderGoals()
+
+let limitInfo = document.querySelector("#limitInfo")
+let limitBar = document.querySelector("#limitBar")
+let limitPercent = document.querySelector("#limitPercent")
+let limitRemaining = document.querySelector("#limitRemaining")
+let limitWarning = document.querySelector("#limitWarning")
+let limitInput = document.querySelector("#limitInput")
+let saveLimit = document.querySelector("#saveLimit")
+
+let monthlyLimit = Number(localStorage.getItem("monthlyLimit")) || 0
+
+function renderLimit() {
+    let now = new Date()
+    let monthlyExpense = 0
+
+    for (let item of transactions) {
+        let date = new Date(item.date)
+
+        if (
+            item.type === "expense" &&
+            date.getMonth() === now.getMonth() &&
+            date.getFullYear() === now.getFullYear()
+        ) {
+            monthlyExpense += item.amount
+        }
+    }
+
+    if (monthlyLimit <= 0) {
+        limitInfo.textContent = "Limit belgilanmagan"
+        return
+    }
+
+    let percent = monthlyExpense / monthlyLimit * 100
+
+    limitInfo.textContent =
+        monthlyExpense.toLocaleString() + " / " +
+        monthlyLimit.toLocaleString() + " so'm"
+
+    limitPercent.textContent = percent.toFixed(1) + "%"
+
+    limitBar.style.width = Math.min(percent, 100) + "%"
+
+    let remaining = monthlyLimit - monthlyExpense
+
+    limitRemaining.textContent =
+        "Qolgan limit: " +
+        Math.max(0, remaining).toLocaleString() + " so'm"
+
+    if (percent >= 100) {
+        limitBar.style.background = "#f87171"
+        limitWarning.style.color = "#f87171"
+
+        limitWarning.textContent =
+            "🚨 Oylik limitga yetdingiz!"
+
+    } else if (percent >= 80) {
+        limitBar.style.background = "#fbbf24"
+        limitWarning.style.color = "#fbbf24"
+
+        limitWarning.textContent =
+            "⚠️ Limit tugashiga oz qoldi!"
+
+    } else {
+        limitBar.style.background = "#4ade80"
+        limitWarning.style.color = "#4ade80"
+
+        limitWarning.textContent =
+            "✓ Xarajatlar limit doirasida"
+    }
+}
+
+saveLimit.addEventListener("click", function () {
+    let money = Number(limitInput.value)
+
+    if (!Number.isFinite(money) || money <= 0) {
+        return
+    }
+
+    monthlyLimit = money
+
+    localStorage.setItem("monthlyLimit", monthlyLimit)
+
+    limitInput.value = ""
+
+    renderLimit()
+})
+
+renderLimit()
