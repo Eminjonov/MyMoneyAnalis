@@ -342,8 +342,6 @@ function editTransaction(index) {
     description.value = item.name
 }
 
-render()
-
 let navButtons = document.querySelectorAll(".nav-btn")
 let pages = document.querySelectorAll(".page")
 
@@ -570,3 +568,5 @@ if (tg) {
         }
     }
 }
+
+render()
