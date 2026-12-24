@@ -342,3 +342,31 @@ function editTransaction(index) {
 }
 
 render()
+
+let navButtons = document.querySelectorAll(".nav-btn")
+let pages = document.querySelectorAll(".page")
+
+for (let button of navButtons) {
+    button.addEventListener("click", function () {
+
+        for (let item of navButtons) {
+            item.classList.remove("active")
+        }
+
+        for (let page of pages) {
+            page.classList.remove("active")
+        }
+
+        button.classList.add("active")
+
+        let pageId = button.dataset.page
+
+        document.getElementById(pageId).classList.add("active")
+
+        window.scrollTo(0, 0)
+
+        if (pageId === "analyticsPage") {
+            analytics()
+        }
+    })
+}
