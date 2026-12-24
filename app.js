@@ -1,0 +1,344 @@
+let tg = window.Telegram?.WebApp
+
+tg?.ready()
+tg?.expand()
+
+let balance = document.querySelector("#balance")
+let income = document.querySelector("#income")
+let expense = document.querySelector("#expense")
+let history = document.querySelector("#history")
+
+let addIncome = document.querySelector("#addIncome")
+let addExpense = document.querySelector("#addExpense")
+
+let transactions = JSON.parse(localStorage.getItem("transactions")) || []
+
+function render() {
+    let totalIncome = 0
+    let totalExpense = 0
+
+    history.innerHTML = ""
+
+    transactions.forEach(function (item, index) {
+
+        if (item.type === "income") {
+            totalIncome += item.amount
+        } else {
+            totalExpense += item.amount
+        }
+
+        let li = document.createElement("li")
+
+        let info = document.createElement("div")
+        info.classList.add("transaction-info")
+
+        let name = document.createElement("h4")
+        name.textContent = item.name
+
+        let money = document.createElement("p")
+        money.textContent =
+            (item.type === "income" ? "+" : "-") +
+            item.amount.toLocaleString() + " so'm"
+
+        money.style.color = item.type === "income"
+            ? "#4ade80"
+            : "#f87171"
+
+        let date = document.createElement("small")
+        date.textContent = new Date(item.date).toLocaleDateString()
+
+        info.append(name, money, date)
+
+        let actions = document.createElement("div")
+        actions.classList.add("actions")
+
+        let editBtn = document.createElement("button")
+        editBtn.textContent = "✏️"
+
+        let deleteBtn = document.createElement("button")
+        deleteBtn.textContent = "🗑️"
+
+        editBtn.addEventListener("click", function () {
+            editTransaction(index)
+        })
+
+        deleteBtn.addEventListener("click", function () {
+            deleteTransaction(index)
+        })
+
+        actions.append(editBtn, deleteBtn)
+
+        li.append(info, actions)
+
+        history.appendChild(li)
+    })
+
+    income.textContent = totalIncome.toLocaleString() + " so'm"
+    expense.textContent = totalExpense.toLocaleString() + " so'm"
+
+    balance.textContent =
+        (totalIncome - totalExpense).toLocaleString() + " so'm"
+
+    localStorage.setItem("transactions", JSON.stringify(transactions))
+
+    analytics()
+}
+
+let modal = document.querySelector("#modal")
+let modalTitle = document.querySelector("#modalTitle")
+let amount = document.querySelector("#amount")
+let category = document.querySelector("#category")
+let description = document.querySelector("#description")
+let saveBtn = document.querySelector("#saveBtn")
+let closeBtn = document.querySelector("#closeBtn")
+
+let selectedType = ""
+
+let editIndex = -1
+
+let incomeCategories = [
+    "Oylik",
+    "Sovg'a",
+    "Biznes",
+    "Boshqa"
+]
+
+let expenseCategories = [
+    "Ovqat",
+    "Transport",
+    "Kiyim",
+    "O'yin",
+    "Internet",
+    "Ta'lim",
+    "Boshqa"
+]
+
+function openModal(type) {
+    editIndex = -1
+
+    selectedType = type
+
+    modal.classList.add("active")
+
+    amount.value = ""
+    description.value = ""
+    category.innerHTML = ""
+
+    let categories = []
+
+    if (type === "income") {
+        modalTitle.textContent = "Kirim qo'shish"
+        categories = incomeCategories
+    } else {
+        modalTitle.textContent = "Chiqim qo'shish"
+        categories = expenseCategories
+    }
+
+    for (let item of categories) {
+        let option = document.createElement("option")
+        option.textContent = item
+        category.appendChild(option)
+    }
+}
+
+addIncome.addEventListener("click", function () {
+    openModal("income")
+})
+
+addExpense.addEventListener("click", function () {
+    openModal("expense")
+})
+
+closeBtn.addEventListener("click", function () {
+    modal.classList.remove("active")
+})
+
+saveBtn.addEventListener("click", function () {
+    let money = Number(amount.value)
+
+    if (!Number.isFinite(money) || money <= 0) {
+        alert("Pul miqdorini to'g'ri kiriting!")
+        return
+    }
+
+    let transaction = {
+        type: selectedType,
+        amount: money,
+        category: category.value,
+        name: description.value.trim() || category.value,
+        date: new Date().toISOString()
+    }
+
+    if (editIndex === -1) {
+        transactions.push(transaction)
+    } else {
+        transaction.date = transactions[editIndex].date
+        transactions[editIndex] = transaction
+    }
+
+    editIndex = -1
+
+    render()
+
+    modal.classList.remove("active")
+})
+
+let savingPercent = document.querySelector("#savingPercent")
+let categoryList = document.querySelector("#categoryList")
+let expenseChart = document.querySelector("#expenseChart")
+
+let chart = null
+
+let filters = document.querySelectorAll(".filter")
+let periodIncome = document.querySelector("#periodIncome")
+let periodExpense = document.querySelector("#periodExpense")
+
+let selectedPeriod = "all"
+
+for (let button of filters) {
+    button.addEventListener("click", function () {
+
+        for (let item of filters) {
+            item.classList.remove("active")
+        }
+
+        button.classList.add("active")
+
+        selectedPeriod = button.dataset.period
+
+        analytics()
+    })
+}
+
+function filterTransactions() {
+    let now = new Date()
+
+    return transactions.filter(function (item) {
+        let date = new Date(item.date)
+
+        if (selectedPeriod === "day") {
+            return date.toDateString() === now.toDateString()
+        }
+
+        if (selectedPeriod === "week") {
+            let week = new Date()
+            week.setDate(now.getDate() - 6)
+            week.setHours(0, 0, 0, 0)
+
+            return date >= week && date <= now
+        }
+
+        if (selectedPeriod === "month") {
+            return date.getMonth() === now.getMonth() &&
+                date.getFullYear() === now.getFullYear()
+        }
+
+        return true
+    })
+}
+
+function analytics() {
+    let totalIncome = 0
+    let totalExpense = 0
+    let categories = {}
+
+    for (let item of filterTransactions()) {
+        if (item.type === "income") {
+            totalIncome += item.amount
+        } else {
+            totalExpense += item.amount
+
+            let name = item.category || "Boshqa"
+
+            if (!categories[name]) {
+                categories[name] = 0
+            }
+
+            categories[name] += item.amount
+        }
+    }
+
+    periodIncome.textContent = totalIncome.toLocaleString() + " so'm"
+    periodExpense.textContent = totalExpense.toLocaleString() + " so'm"
+
+    let percent = 0
+
+    if (totalIncome > 0) {
+        percent = (totalIncome - totalExpense) / totalIncome * 100
+    }
+
+    savingPercent.textContent = percent.toFixed(1) + "%"
+
+    categoryList.innerHTML = ""
+
+    for (let name in categories) {
+        let item = document.createElement("div")
+
+        item.classList.add("category-item")
+
+        item.textContent = `${name}: ${categories[name].toLocaleString()} so'm`
+
+        categoryList.appendChild(item)
+    }
+
+    if (chart) {
+        chart.destroy()
+    }
+
+    chart = new Chart(expenseChart, {
+        type: "doughnut",
+
+        data: {
+            labels: Object.keys(categories),
+
+            datasets: [{
+                data: Object.values(categories),
+
+                backgroundColor: [
+                    "#4ade80",
+                    "#60a5fa",
+                    "#f87171",
+                    "#fbbf24",
+                    "#a78bfa",
+                    "#f472b6",
+                    "#94a3b8"
+                ],
+
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white"
+                    }
+                }
+            }
+        }
+    })
+}
+
+function deleteTransaction(index) {
+    if (confirm("Bu operatsiyani o'chirmoqchimisiz?")) {
+        transactions.splice(index, 1)
+        render()
+    }
+}
+
+function editTransaction(index) {
+    let item = transactions[index]
+
+    openModal(item.type)
+
+    editIndex = index
+
+    modalTitle.textContent = "Operatsiyani tahrirlash"
+
+    amount.value = item.amount
+    category.value = item.category || "Boshqa"
+    description.value = item.name
+}
+
+render()

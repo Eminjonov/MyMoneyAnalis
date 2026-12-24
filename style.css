@@ -1,0 +1,257 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #101820;
+    color: white;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 24px;
+    margin-bottom: 25px;
+}
+
+.balance {
+    background: #1b8061;
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+
+.balance h2 {
+    margin-top: 10px;
+    font-size: 30px;
+}
+
+.statistics {
+    display: flex;
+    gap: 10px;
+}
+
+.income,
+.expense {
+    width: 50%;
+    background: #202c38;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.income h3 {
+    color: #4ade80;
+    margin-top: 10px;
+}
+
+.expense h3 {
+    color: #f87171;
+    margin-top: 10px;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+button {
+    width: 50%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#addIncome {
+    background: #16a34a;
+}
+
+#addExpense {
+    background: #dc2626;
+}
+
+#history {
+    list-style: none;
+    margin-top: 15px;
+}
+
+#history li {
+    background: #202c38;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: #202c38;
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    border-radius: 20px;
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+}
+
+.modal-content label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.modal-content input,
+.modal-content select {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    background: #101820;
+    color: white;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+}
+
+.modal-content button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#saveBtn {
+    background: #16a34a;
+}
+
+#closeBtn {
+    background: #374151;
+}
+
+.analytics {
+    margin-top: 25px;
+    background: #202c38;
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.analytics h2 {
+    margin-bottom: 20px;
+}
+
+.saving {
+    background: #101820;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+#savingPercent {
+    color: #4ade80;
+    margin-top: 10px;
+}
+
+#expenseChart {
+    margin: 20px 0;
+}
+
+.category-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #374151;
+}
+
+.filters {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.filter {
+    flex: 1;
+    width: auto;
+    background: #374151;
+    padding: 10px 5px;
+    font-size: 12px;
+    border-radius: 10px;
+}
+
+.filter.active {
+    background: #16a34a;
+}
+
+.period-info {
+    background: #101820;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.period-info p {
+    margin: 8px 0;
+}
+
+#periodIncome {
+    color: #4ade80;
+}
+
+#periodExpense {
+    color: #f87171;
+}
+
+#history li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.transaction-info h4 {
+    margin-bottom: 7px;
+}
+
+.transaction-info p {
+    margin-bottom: 5px;
+}
+
+.transaction-info small {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.actions button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: #374151;
+    border-radius: 10px;
+}

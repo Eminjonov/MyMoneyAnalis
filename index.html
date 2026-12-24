@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyMoneyAnalis</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <h1>MyMoneyAnalis</h1>
+
+    <div class="balance">
+        <p>Umumiy balans</p>
+        <h2 id="balance">0 so'm</h2>
+    </div>
+
+    <div class="statistics">
+        <div class="income">
+            <p>Kirim</p>
+            <h3 id="income">0 so'm</h3>
+        </div>
+
+        <div class="expense">
+            <p>Chiqim</p>
+            <h3 id="expense">0 so'm</h3>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button id="addIncome">+ Kirim</button>
+        <button id="addExpense">- Chiqim</button>
+    </div>
+
+    <h2>Operatsiyalar tarixi</h2>
+
+    <ul id="history"></ul>
+
+    <div class="analytics">
+        <h2>Moliyaviy analiz</h2>
+
+        <div class="filters">
+            <button class="filter active" data-period="all">Barchasi</button>
+            <button class="filter" data-period="day">Bugun</button>
+            <button class="filter" data-period="week">Hafta</button>
+            <button class="filter" data-period="month">Oy</button>
+        </div>
+
+        <div class="period-info">
+            <p>Kirim: <span id="periodIncome">0</span></p>
+            <p>Chiqim: <span id="periodExpense">0</span></p>
+        </div>
+
+        <div class="saving">
+            <p>Tejalgan pul foizi</p>
+            <h2 id="savingPercent">0%</h2>
+        </div>
+
+        <h3>Xarajatlar diagrammasi</h3>
+
+        <canvas id="expenseChart"></canvas>
+
+        <div id="categoryList"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+
+            <h2 id="modalTitle">Kirim qo'shish</h2>
+
+            <label>Pul miqdori</label>
+            <input type="number" id="amount" placeholder="0 so'm">
+
+            <label>Kategoriya</label>
+            <select id="category"></select>
+
+            <label>Izoh</label>
+            <input type="text" id="description" placeholder="Izoh yozing">
+
+            <button id="saveBtn">Saqlash</button>
+            <button id="closeBtn">Bekor qilish</button>
+
+        </div>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./app.js"></script>
+</body>
+
+</html>
