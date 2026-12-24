@@ -639,8 +639,8 @@ function openModal(type) {
     editIndex = -1
     selectedType = type
 
-   categories = getCategories("income")
-   categories = getCategories("expense")
+    incomeCategoryBox.hidden = false
+
     newIncomeCategory.value = ""
 
     modal.classList.add("active")
@@ -655,13 +655,13 @@ function openModal(type) {
 
         modalTitle.textContent = "Kirim qo'shish"
 
-        categories = getIncomeCategories()
+        categories = getCategories("income")
 
     } else {
 
         modalTitle.textContent = "Chiqim qo'shish"
 
-        categories = expenseCategories
+        categories = getCategories("expense")
     }
 
     for (let item of categories) {
