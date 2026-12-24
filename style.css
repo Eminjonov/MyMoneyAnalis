@@ -601,3 +601,25 @@ body.light .transaction-info small {
 body.light .category-item {
     border-color: #cbd5e1;
 }
+
+.category-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.category-actions button {
+    flex: 1;
+    width: auto;
+    font-size: 13px;
+    margin-top: 0;
+    padding: 12px 5px;
+}
+
+#editIncomeCategory {
+    background: #2563eb;
+}
+
+#deleteIncomeCategory {
+    background: #dc2626;
+}

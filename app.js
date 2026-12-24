@@ -104,7 +104,6 @@ syncNotice.style.cssText =
     "margin:0 0 16px;padding:12px;border:1px solid #64748b;border-radius:12px;font-size:13px;line-height:1.5;"
 
 const syncText = document.createElement("div")
-
 const retryButton = document.createElement("button")
 
 retryButton.textContent = "Qayta yuklash"
@@ -117,6 +116,7 @@ syncNotice.append(syncText, retryButton)
 document.querySelector(".header").after(syncNotice)
 
 function setNotice(text, canRetry = false) {
+    syncNotice.style.display = "block"
     syncText.textContent = text
 
     retryButton.style.display =
@@ -129,10 +129,10 @@ function refreshControls() {
 
     document.querySelectorAll(
         "#addIncome, #addExpense, #saveBtn, #saveLimit, #addGoal, #themeBtn, " +
-        "#exportExcel, #history .actions button, #goalsList button"
+        "#exportExcel, #history .actions button, #goalsList button, " +
+        "#addIncomeCategory, #editIncomeCategory, #deleteIncomeCategory"
     ).forEach(button => {
         button.disabled = disabled
-
         button.style.opacity = disabled ? "0.55" : ""
     })
 
@@ -140,7 +140,6 @@ function refreshControls() {
 }
 
 function legacyDataExists() {
-
     if (readLocal("legacyMigrationDone", false)) {
         return false
     }
@@ -151,13 +150,7 @@ function legacyDataExists() {
 }
 
 function readyNotice() {
-    const old = legacyDataExists()
-        ? " Avvalgi qurilma ma'lumotlari saqlangan, lekin hali serverga ko'chirilmagan."
-        : ""
-
-    setNotice(
-        "Serverga ulandi. Ma'lumotlar MongoDB orqali saqlanadi." + old
-    )
+    syncNotice.style.display = "none"
 }
 
 async function loadCloudData() {
@@ -195,6 +188,22 @@ async function loadCloudData() {
         }
 
         transactions = remoteTransactions
+
+        customIncomeCategories =
+            Array.isArray(profile.incomeCategories)
+                ? profile.incomeCategories
+                : []
+
+        personalIncomeCategories =
+            Array.isArray(profile.incomeCategoryList)
+                ? profile.incomeCategoryList
+                : null
+
+        personalExpenseCategories =
+            Array.isArray(profile.expenseCategoryList)
+                ? profile.expenseCategoryList
+                : null
+
         goals = remoteGoals
         monthlyLimit = limit.monthlyLimit
 
@@ -224,7 +233,6 @@ async function loadCloudData() {
 
     } finally {
         cloudBusy = false
-
         refreshControls()
     }
 }
@@ -258,7 +266,6 @@ async function cloudMutation(action) {
 
     } finally {
         cloudBusy = false
-
         refreshControls()
     }
 }
@@ -384,25 +391,257 @@ let editIndex = -1
 let incomeCategories = [
     "Oylik",
     "Sovg'a",
-    "Biznes",
     "Boshqa"
 ]
+
+
+// KATEGORIYALARNI BOSHQARISH
+
+let customIncomeCategories = cloudMode
+    ? []
+    : readLocal("customIncomeCategories", [])
+
+let personalIncomeCategories = cloudMode
+    ? null
+    : readLocal("incomeCategoryList", null)
+
+let personalExpenseCategories = cloudMode
+    ? null
+    : readLocal("expenseCategoryList", null)
 
 let expenseCategories = [
     "Ovqat",
     "Transport",
     "Kiyim",
     "O'yin",
-    "Internet",
     "Ta'lim",
     "Boshqa"
 ]
 
+let incomeCategoryBox =
+    document.querySelector("#incomeCategoryBox")
+
+let newIncomeCategory =
+    document.querySelector("#newIncomeCategory")
+
+let addIncomeCategory =
+    document.querySelector("#addIncomeCategory")
+
+let editIncomeCategory =
+    document.querySelector("#editIncomeCategory")
+
+let deleteIncomeCategory =
+    document.querySelector("#deleteIncomeCategory")
+
+function getCategories(type = selectedType) {
+
+    if (type === "expense") {
+
+        return Array.isArray(personalExpenseCategories)
+            ? personalExpenseCategories
+            : expenseCategories
+    }
+
+    return Array.isArray(personalIncomeCategories)
+        ? personalIncomeCategories
+        : [...new Set([
+            ...incomeCategories,
+            ...customIncomeCategories
+        ])]
+}
+
+function renderCategories(selected) {
+
+    category.innerHTML = ""
+
+    const list = getCategories()
+
+    for (let item of list) {
+
+        const option = document.createElement("option")
+
+        option.textContent = item
+
+        category.appendChild(option)
+    }
+
+    category.value = list.includes(selected)
+        ? selected
+        : list[0]
+}
+
+async function saveCategories(list, selected) {
+
+    const isExpense = selectedType === "expense"
+
+    const field = isExpense
+        ? "expenseCategoryList"
+        : "incomeCategoryList"
+
+    const path = isExpense
+        ? "/profile/expense-categories"
+        : "/profile/income-categories"
+
+    function updateList(items) {
+
+        if (isExpense) {
+            personalExpenseCategories = items
+        } else {
+            personalIncomeCategories = items
+        }
+    }
+
+    if (cloudMode) {
+
+        const ok = await cloudMutation(async function () {
+
+            const data = await apiFetch(
+                path,
+                "PUT",
+                { categories: list }
+            )
+
+            if (
+                !Array.isArray(data[field]) ||
+                data[field].length === 0
+            ) {
+                throw new Error(
+                    "Server kategoriya ro'yxatini qaytarmadi."
+                )
+            }
+
+            updateList(data[field])
+        })
+
+        if (!ok) return
+
+    } else {
+
+        updateList(list)
+
+        saveLocal(field, list)
+    }
+
+    renderCategories(selected)
+
+    newIncomeCategory.value = ""
+}
+
+function canChangeCategories() {
+
+    return ["income", "expense"].includes(selectedType) &&
+        (!cloudMode || (cloudReady && !cloudBusy))
+}
+
+
+// KATEGORIYA QO'SHISH
+
+addIncomeCategory.addEventListener("click", async function () {
+
+    if (!canChangeCategories()) return
+
+    const name = newIncomeCategory.value.trim()
+
+    if (!name || name.length > 40) {
+        alert("Kategoriya nomini to'g'ri kiriting!")
+        return
+    }
+
+    const list = getCategories()
+
+    if (list.length >= 100) {
+        alert("100 tadan ortiq kategoriya yaratib bo'lmaydi!")
+        return
+    }
+
+    if (list.some(item =>
+        item.toLowerCase() === name.toLowerCase()
+    )) {
+        alert("Bu kategoriya mavjud!")
+        return
+    }
+
+    await saveCategories([...list, name], name)
+})
+
+
+// KATEGORIYANI TAHRIRLASH
+
+editIncomeCategory.addEventListener("click", async function () {
+
+    if (!canChangeCategories()) return
+
+    const oldName = category.value
+
+    const newName = newIncomeCategory.value.trim()
+
+    if (!newName || newName.length > 40) {
+        alert("Yangi kategoriya nomini yozing!")
+        return
+    }
+
+    const list = getCategories()
+
+    if (!list.includes(oldName)) {
+        alert("Bu kategoriya joriy ro'yxatda mavjud emas!")
+        return
+    }
+
+    if (list.some(item =>
+        item !== oldName &&
+        item.toLowerCase() === newName.toLowerCase()
+    )) {
+        alert("Bunday kategoriya mavjud!")
+        return
+    }
+
+    await saveCategories(
+        list.map(item =>
+            item === oldName ? newName : item
+        ),
+        newName
+    )
+})
+
+
+// KATEGORIYANI O'CHIRISH
+
+deleteIncomeCategory.addEventListener("click", async function () {
+
+    if (!canChangeCategories()) return
+
+    const selected = category.value
+
+    const list = getCategories()
+
+    if (!list.includes(selected)) return
+
+    if (list.length <= 1) {
+        alert("Kamida bitta kategoriya qolishi kerak!")
+        return
+    }
+
+    if (!confirm(
+        selected + " kategoriyasini o'chirmoqchimisiz?"
+    )) return
+
+    const updated = list.filter(item =>
+        item !== selected
+    )
+
+    await saveCategories(updated, updated[0])
+})
+
 function openModal(type) {
+
     if (cloudMode && (!cloudReady || cloudBusy)) return
 
     editIndex = -1
     selectedType = type
+
+   categories = getCategories("income")
+   categories = getCategories("expense")
+    newIncomeCategory.value = ""
 
     modal.classList.add("active")
 
@@ -413,17 +652,20 @@ function openModal(type) {
     let categories = []
 
     if (type === "income") {
+
         modalTitle.textContent = "Kirim qo'shish"
 
-        categories = incomeCategories
+        categories = getIncomeCategories()
 
     } else {
+
         modalTitle.textContent = "Chiqim qo'shish"
 
         categories = expenseCategories
     }
 
     for (let item of categories) {
+
         let option = document.createElement("option")
 
         option.textContent = item
@@ -441,6 +683,7 @@ addExpense.addEventListener("click", function () {
 })
 
 closeBtn.addEventListener("click", function () {
+
     if (cloudBusy) return
 
     modal.classList.remove("active")
@@ -631,7 +874,8 @@ function analytics() {
             (totalIncome - totalExpense) / totalIncome * 100
     }
 
-    savingPercent.textContent = percent.toFixed(1) + "%"
+    savingPercent.textContent =
+        percent.toFixed(1) + "%"
 
     categoryList.innerHTML = ""
 
@@ -747,7 +991,20 @@ function editTransaction(index) {
 
     amount.value = item.amount
 
-    category.value = item.category || "Boshqa"
+    const oldCategory = item.category || "Boshqa"
+
+    if (![...category.options].some(option =>
+        option.value === oldCategory
+    )) {
+
+        const option = document.createElement("option")
+
+        option.textContent = oldCategory
+
+        category.appendChild(option)
+    }
+
+    category.value = oldCategory
 
     description.value = item.name
 }
@@ -1004,7 +1261,8 @@ function renderLimit() {
         monthlyExpense.toLocaleString() + " / " +
         monthlyLimit.toLocaleString() + " so'm"
 
-    limitPercent.textContent = percent.toFixed(1) + "%"
+    limitPercent.textContent =
+        percent.toFixed(1) + "%"
 
     limitBar.style.width =
         Math.min(percent, 100) + "%"
@@ -1306,9 +1564,13 @@ if (cloudMode) {
     render()
 }
 
+
+// ESKI MA'LUMOTLARNI KO'CHIRISH
+
 const migrateBtn = document.createElement("button")
 
-migrateBtn.textContent = "☁️ Eski ma'lumotlarni ko'chirish"
+migrateBtn.textContent =
+    "☁️ Eski ma'lumotlarni ko'chirish"
 
 migrateBtn.style.cssText =
     "width:100%;background:#16a34a;margin-top:15px;"
@@ -1321,12 +1583,16 @@ migrateBtn.style.display =
 migrateBtn.addEventListener("click", async function () {
 
     if (!cloudReady || cloudBusy) {
+
         alert("Serverga ulanishni kuting!")
+
         return
     }
 
     let oldTransactions = readLocal("transactions", [])
+
     let oldGoals = readLocal("goals", [])
+
     let oldLimit = Number(readLocal("monthlyLimit", 0))
 
     let username = document.querySelector("#userName").textContent
@@ -1349,8 +1615,11 @@ migrateBtn.addEventListener("click", async function () {
         })
 
         try {
+
             localStorage.setItem("legacyMigrationDone", "true")
+
         } catch {
+
             // Eski ma'lumotlar o'chirilmaydi
         }
 
