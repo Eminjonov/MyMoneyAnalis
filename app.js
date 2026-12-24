@@ -596,4 +596,46 @@ searchInput.addEventListener("input", function () {
     })
 })
 
+let exportExcel = document.querySelector("#exportExcel")
+
+exportExcel.addEventListener("click", function () {
+
+    if (transactions.length === 0) {
+        alert("Operatsiyalar mavjud emas!")
+        return
+    }
+
+    let data = transactions.map(function (item) {
+        return {
+            "Nomi": item.name,
+            "Turi": item.type === "income"
+                ? "Kirim"
+                : "Chiqim",
+            "Kategoriya": item.category,
+            "Miqdori (so'm)": item.amount,
+            "Sana": new Date(item.date).toLocaleDateString()
+        }
+    })
+
+    let worksheet = XLSX.utils.json_to_sheet(data)
+
+    let workbook = XLSX.utils.book_new()
+
+    worksheet["!cols"] = [
+        { wch: 25 },
+        { wch: 12 },
+        { wch: 20 },
+        { wch: 20 },
+        { wch: 15 }
+    ]
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Operatsiyalar"
+    )
+
+    XLSX.writeFile(workbook, "MyMoneyAnalis.xlsx")
+})
+
 render()

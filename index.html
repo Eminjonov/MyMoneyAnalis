@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyMoneyAnalis</title>
-    <link rel="stylesheet" href="./style.css?v=10">
+    <link rel="stylesheet" href="./style.css?v=11">
 </head>
 
 <body>
@@ -99,6 +99,10 @@
     <section class="page" id="historyPage">
         <h2>Operatsiyalar tarixi</h2>
 
+        <button id="exportExcel">
+            📥 Excel yuklab olish
+        </button>
+
         <input type="text" id="searchInput" placeholder="🔍 Operatsiyalarni qidirish...">
 
         <ul id="history"></ul>
@@ -168,7 +172,8 @@
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="./app.js?v=10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="./app.js?v=11"></script>
 </body>
 
 </html>
