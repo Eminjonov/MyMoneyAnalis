@@ -370,3 +370,93 @@ for (let button of navButtons) {
         }
     })
 }
+
+let addGoal = document.querySelector("#addGoal")
+let goalsList = document.querySelector("#goalsList")
+
+let goals = JSON.parse(localStorage.getItem("goals")) || []
+
+function renderGoals() {
+    goalsList.innerHTML = ""
+
+    goals.forEach(function (goal, index) {
+
+        let percent = goal.saved / goal.target * 100
+
+        let card = document.createElement("div")
+
+        card.classList.add("goal-card")
+
+        card.innerHTML = `
+            <h3></h3>
+
+            <p>Yig'ilgan: ${goal.saved.toLocaleString()} so'm</p>
+
+            <p>Maqsad: ${goal.target.toLocaleString()} so'm</p>
+
+            <div class="goal-progress">
+                <div class="goal-progress-bar"
+                    style="width: ${Math.min(percent, 100)}%">
+                </div>
+            </div>
+
+            <h4>${percent.toFixed(1)}%</h4>
+
+            <p>Qoldi: ${Math.max(0, goal.target - goal.saved).toLocaleString()} so'm</p>
+
+            <input type="number" placeholder="Pul miqdori">
+
+            <button class="save-goal">+ Pul qo'shish</button>
+
+            <button class="delete-goal">O'chirish</button>
+        `
+
+        card.querySelector("h3").textContent = goal.name
+
+        let input = card.querySelector("input")
+        let save = card.querySelector(".save-goal")
+        let remove = card.querySelector(".delete-goal")
+
+        save.addEventListener("click", function () {
+            let money = Number(input.value)
+
+            if (!Number.isFinite(money) || money <= 0) return
+
+            goals[index].saved += money
+
+            renderGoals()
+        })
+
+        remove.addEventListener("click", function () {
+            if (confirm("Maqsadni o'chirmoqchimisiz?")) {
+                goals.splice(index, 1)
+
+                renderGoals()
+            }
+        })
+
+        goalsList.appendChild(card)
+    })
+
+    localStorage.setItem("goals", JSON.stringify(goals))
+}
+
+addGoal.addEventListener("click", function () {
+    let name = prompt("Maqsadingiz nomi?")
+
+    if (!name || !name.trim()) return
+
+    let target = Number(prompt("Qancha pul yig'moqchisiz?"))
+
+    if (!Number.isFinite(target) || target <= 0) return
+
+    goals.push({
+        name: name.trim(),
+        target: target,
+        saved: 0
+    })
+
+    renderGoals()
+})
+
+renderGoals()

@@ -368,3 +368,55 @@ body {
     color: #94a3b8;
     margin-top: 20px;
 }
+
+#addGoal {
+    width: 100%;
+    background: #16a34a;
+    margin: 20px 0;
+}
+
+.goal-card {
+    background: #182538;
+    padding: 20px;
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+
+.goal-card h3 {
+    margin-bottom: 15px;
+}
+
+.goal-progress {
+    height: 10px;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.goal-progress-bar {
+    height: 100%;
+    background: #4ade80;
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+.goal-card button {
+    width: 100%;
+    background: #16a34a;
+    margin-top: 15px;
+}
+
+.goal-card .delete-goal {
+    background: #dc2626;
+}
+
+.goal-card input {
+    width: 100%;
+    padding: 12px;
+    background: #101820;
+    color: white;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    margin-top: 15px;
+}
