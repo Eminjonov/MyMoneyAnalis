@@ -16,8 +16,20 @@ const migrationRoutes = require("./routes/migration")
 
 const app = express()
 
-app.use(cors())
-app.use(express.json())
+app.disable("x-powered-by")
+
+app.use(cors({
+    origin: "https://eminjonov.github.io",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "X-Telegram-Init-Data"]
+}))
+
+app.use(express.json({ limit: "256kb" }))
+
+app.use("/api", function (req, res, next) {
+    res.setHeader("Cache-Control", "no-store")
+    next()
+})
 app.use("/api/transactions", transactionRoutes)
 app.use("/api/goals", goalRoutes)
 app.use("/api/limits", limitRoutes)
