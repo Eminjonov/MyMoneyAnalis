@@ -549,3 +549,24 @@ saveLimit.addEventListener("click", function () {
 })
 
 renderLimit()
+
+if (tg) {
+    tg.ready()
+    tg.expand()
+
+    let user = tg.initDataUnsafe?.user
+
+    if (user) {
+        document.querySelector("#userName").textContent =
+            user.first_name
+
+        if (user.photo_url) {
+            let avatar = document.querySelector("#avatar")
+            let img = document.createElement("img")
+
+            img.src = user.photo_url
+            avatar.textContent = ""
+            avatar.appendChild(img)
+        }
+    }
+}
